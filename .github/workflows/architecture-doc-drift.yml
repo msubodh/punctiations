@@ -1,0 +1,73 @@
+name: architecture-doc-drift
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  drift:
+    name: Warn if architecture docs may be stale
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+        continue-on-error: true
+
+      - name: Flag drift
+        id: drift
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.event.pull_request.head.sha }}"
+          if [ -z "$BASE" ] || [ -z "$HEAD" ]; then
+            echo "missing base or head; skip"
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --name-only "$BASE"..."$HEAD" > /tmp/changed.txt || true
+          if grep -qx 'docs/architecture/architecture.html' /tmp/changed.txt; then
+            echo "docs/architecture/architecture.html changed; no warning"
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          dirpat='^(infra|infrastructure|deploy|deployment|terraform|k8s|kubernetes|helm|charts|ops|config|configs|cmd|src|app|apps|lib|packages|services|backend|frontend|api|worker|workers|functions|internal|pkg|prisma|drizzle|supabase|migrations|db|database|pages|components|styles|public|\.github/workflows)/'
+          stale=false
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            case "$f" in
+              .github/workflows/architecture-doc-drift.yml) continue ;;
+              docs/architecture/architecture.html) continue ;;
+            esac
+            if echo "$f" | grep -Eq "$dirpat"; then
+              stale=true
+              echo "architecture-related path changed: $f"
+              continue
+            fi
+            base=$(basename "$f")
+            case "$base" in
+              Dockerfile|Dockerfile.*|docker-compose.yml|docker-compose.yaml|compose.yml|compose.yaml|wrangler.toml|fly.toml|package.json|package-lock.json|pnpm-lock.yaml|yarn.lock|bun.lock|bun.lockb|Cargo.toml|go.mod|pyproject.toml|requirements.txt|Pipfile|Gemfile|composer.json|mix.exs|tsconfig.json|next.config.*|vite.config.*|postcss.config.js|tailwind.config.js)
+                stale=true
+                echo "architecture-related file changed: $f"
+                ;;
+            esac
+          done < /tmp/changed.txt
+          echo "stale=$stale" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Warn
+        if: steps.drift.outputs.stale == 'true'
+        continue-on-error: true
+        shell: bash
+        run: |
+          echo "::warning::This PR changes infrastructure, config, dependencies or entry points, but does not update docs/architecture/architecture.html. Please update the architecture doc in this PR, or confirm it is still accurate."
+          exit 0
+
+      - name: Always succeed
+        if: always()
+        shell: bash
+        run: exit 0
