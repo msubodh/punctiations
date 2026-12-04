@@ -44,7 +44,7 @@
 <main>
 
 <h1>Punctiations Architecture</h1>
-<p class="lede">Punctiations is a small marketing website. It shows five pages that all look alike, built with a glass panel effect, and nothing is stored or sent anywhere.</p>
+<p class="lede">Punctiations is a small marketing site. It shows five pages with a glass panel look. It stores one theme choice in the browser.</p>
 
 <h2>Version history</h2>
 <table>
@@ -131,7 +131,7 @@
 </div>
 
 <h2>Who can get in</h2>
-<p>There is no sign-in, no accounts and no admin screen. Every visitor sees the same pages. There are no secrets in the code, so there is nothing to store in a secret manager. The only trust boundary is simple: the visitor's browser can read the public pages and write one flag, the theme, to its own storage. Nobody can change site content from the website itself; changes happen through code commits on GitHub.</p>
+<p>There is no sign-in, no accounts and no admin screen. Every visitor sees the same pages. No secret values or secret store are declared in the repo. The only trust boundary is simple: the visitor's browser can read the public pages and write one flag, the theme, to its own storage. Nobody can change site content from the website itself; changes happen through code commits on GitHub.</p>
 
 <div class="svgwrap">
 <figure>
@@ -162,7 +162,7 @@
 </div>
 
 <h2>Keeping it running</h2>
-<p>The repo has a standard Next.js setup: <code>npm run dev</code> to work on it, <code>npm run build</code> and <code>npm run start</code> to run it. The README points to Vercel for hosting, and the page metadata mentions a glassmorphism.vercel.app address, but the repo itself has no deploy config, so where it actually runs today is an open question. There are no backups to make, since there is no data, and no monitoring or alerting in the repo.</p>
+<p>The repo has a standard Next.js setup: <code>npm run dev</code> to work on it, <code>npm run build</code> and <code>npm run start</code> to run it. The README points to Vercel for hosting, and the page metadata mentions a glassmorphism.vercel.app address, but the repo itself has no deploy config, so where it actually runs today is an open question. There is no app data store to back up in this repo. No monitoring or alert setup is in the repo.</p>
 
 <h2>Outside services</h2>
 <table>
@@ -174,7 +174,7 @@
 <h2>Open questions</h2>
 <ul>
   <li>Where is this site deployed today, if anywhere? The README mentions Vercel but the repo has no deploy config.</li>
-  <li>The repo is named punctiations but the code is a glassmorphism template called next-glassmorphism. Is this repo meant to become the punctuation project, or is it kept as a demo?</li>
+  <li>The repo is named punctiations but the code is a glassmorphism template called next-glassmorphism. Is this repo meant to become another project, or is it kept as a demo?</li>
   <li>The theme toggle checks local storage every 200 milliseconds, which runs forever. Should it be replaced with an event-based approach?</li>
   <li>The team avatar points to a GitHub URL that may not exist. Is the about page team section meant to be filled in?</li>
 </ul>

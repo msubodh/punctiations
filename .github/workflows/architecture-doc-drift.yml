@@ -1,4 +1,3 @@
-# Warn-only: never fails the build. Copy to .github/workflows/architecture-doc-drift.yml
 name: architecture-doc-drift
 
 on:
@@ -9,7 +8,6 @@ jobs:
   drift:
     name: Warn if architecture docs may be stale
     runs-on: ubuntu-latest
-    # Never fail the workflow, even if a step errors.
     continue-on-error: true
     steps:
       - name: Checkout
@@ -37,7 +35,6 @@ jobs:
             echo "stale=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Architecture-related paths: infra, config, dependencies, entry points.
           dirpat='^(infra|infrastructure|deploy|deployment|terraform|k8s|kubernetes|helm|charts|ops|config|configs|cmd|src|app|apps|lib|packages|services|backend|frontend|api|worker|workers|functions|internal|pkg|prisma|drizzle|supabase|migrations|db|database|pages|components|styles|public|\.github/workflows)/'
           stale=false
           while IFS= read -r f; do
